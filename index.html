@@ -1,0 +1,2286 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FGR SPA · Sistema de Presupuestos y Órdenes de Trabajo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --fgr-navy: #102A43;
+      --fgr-blue: #339AF0;
+      --fgr-slate: #243B53;
+      --fgr-amber: #4DABF7;
+      --fgr-amber-light: #D0EBFF;
+      --fgr-amber-dark: #1C7ED6;
+
+      --bg-app: #F8FBFF;
+      --bg-card: #FFFFFF;
+      --border-subtle: #E3EFFB;
+      --text-muted: #627D98;
+
+      --badge-signed-bg: #E7F5FF;
+      --badge-signed-text: #1971C2;
+      --badge-pending-bg: #FFF9DB;
+      --badge-pending-text: #E67700;
+
+      --radius-card: 14px;
+      --radius-btn: 10px;
+      --radius-input: 10px;
+      --shadow-card: 0 2px 8px rgba(16, 42, 67, 0.05);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--fgr-slate);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Contenedor Responsivo */
+    .app-shell {
+      max-width: 720px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background-color: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 30px rgba(10, 37, 64, 0.08);
+    }
+
+    /* Header Corporativo FGR SPA */
+    .app-header {
+      background: linear-gradient(135deg, var(--fgr-navy) 0%, var(--fgr-blue) 100%);
+      color: #FFFFFF;
+      padding: 16px 20px;
+      border-bottom: 3px solid var(--fgr-amber);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      object-fit: cover;
+      background-color: #FFFFFF;
+      border: 2px solid var(--fgr-amber);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: var(--fgr-navy);
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      line-height: 1.2;
+    }
+
+    .brand-title span {
+      font-size: 12px;
+      color: var(--fgr-amber-light);
+      font-weight: 500;
+      display: block;
+    }
+
+    .header-date {
+      font-size: 12px;
+      color: #CBD5E1;
+      text-align: right;
+    }
+
+    /* Barra de Pasos (Stepper) */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background-color: #FFFFFF;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .step-item {
+      padding: 12px 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .step-item.active {
+      color: var(--fgr-blue);
+      border-bottom-color: var(--fgr-amber);
+      background-color: #F8FAFC;
+    }
+
+    .step-item.completed {
+      color: var(--fgr-navy);
+    }
+
+    /* Contenido Principal */
+    .main-content {
+      padding: 18px 16px 36px;
+      flex: 1;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.22s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Tarjetas */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--fgr-blue);
+    }
+
+    .folio-pill {
+      background-color: var(--fgr-navy);
+      color: var(--fgr-amber-light);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Botones */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 12px 16px;
+      border-radius: var(--radius-btn);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-primary {
+      background-color: var(--fgr-amber);
+      color: var(--fgr-navy);
+      box-shadow: 0 3px 10px rgba(245, 158, 11, 0.25);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--fgr-amber-dark);
+      color: #FFFFFF;
+    }
+
+    .btn-secondary {
+      background-color: var(--fgr-blue);
+      color: #FFFFFF;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--fgr-navy);
+    }
+
+    .btn-outline {
+      background-color: #FFFFFF;
+      color: var(--fgr-slate);
+      border: 1.5px solid var(--border-subtle);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--fgr-blue);
+      color: var(--fgr-blue);
+    }
+
+    .btn-danger-outline {
+      background-color: #FFFFFF;
+      color: #DC2626;
+      border: 1px solid #FECACA;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-danger-outline:hover {
+      background-color: #FEF2F2;
+    }
+
+    .btn-sm {
+      padding: 8px 12px;
+      font-size: 12.5px;
+    }
+
+    /* Botón de Dictado por Voz */
+    .btn-voice {
+      background-color: var(--fgr-blue);
+      color: #FFFFFF;
+      border: 2px solid transparent;
+      padding: 8px 13px;
+      font-size: 12.5px;
+    }
+
+    .btn-voice.recording {
+      background-color: var(--fgr-navy);
+      border-color: var(--fgr-amber);
+      color: var(--fgr-amber-light);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.22);
+      animation: pulseVoice 1.3s infinite;
+    }
+
+    @keyframes pulseVoice {
+      0% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.02);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .voice-status {
+      font-size: 12px;
+      margin-top: 6px;
+      color: var(--text-muted);
+      min-height: 18px;
+    }
+
+    .voice-status.active {
+      color: var(--fgr-amber-dark);
+      font-weight: 600;
+    }
+
+    /* Formularios */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--fgr-slate);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="time"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--fgr-slate);
+      background-color: #FFFFFF;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-input);
+      padding: 9px 11px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--fgr-blue);
+      box-shadow: 0 0 0 3px rgba(0, 78, 124, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 95px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .duration-badge {
+      display: inline-block;
+      margin-top: 8px;
+      background-color: #F1F5F9;
+      color: var(--fgr-navy);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border-left: 3px solid var(--fgr-amber);
+    }
+
+    /* Tabla Dinámica de Ítems (Estilo Presupuesto / OT FGR SPA) */
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    table.items-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 560px;
+      font-size: 13px;
+    }
+
+    table.items-table th {
+      background-color: var(--fgr-navy);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 9px 8px;
+      text-align: left;
+    }
+
+    table.items-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+      background-color: #FFFFFF;
+    }
+
+    table.items-table input,
+    table.items-table select {
+      padding: 7px 8px;
+      font-size: 13px;
+      border-radius: 7px;
+    }
+
+    .col-item {
+      width: 42px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--fgr-navy);
+    }
+
+    .col-desc {
+      min-width: 190px;
+    }
+
+    .col-unit {
+      width: 82px;
+    }
+
+    .col-qty {
+      width: 78px;
+    }
+
+    .col-price {
+      width: 110px;
+    }
+
+    .col-total {
+      width: 105px;
+      text-align: right;
+      font-weight: 700;
+      color: var(--fgr-navy);
+    }
+
+    .col-del {
+      width: 42px;
+      text-align: center;
+    }
+
+    /* Caja Resumen Financiero (Neto, IVA 19%, Total y Monto en Palabras) */
+    .financial-summary {
+      background-color: #F8FAFC;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+
+    .amount-words-box {
+      background-color: #FFFFFF;
+      border-left: 4px solid var(--fgr-amber);
+      padding: 9px 12px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      border-top: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .amount-words-box span {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--fgr-blue);
+      text-transform: uppercase;
+    }
+
+    .amount-words-box strong {
+      font-size: 12.5px;
+      color: var(--fgr-navy);
+      letter-spacing: 0.2px;
+    }
+
+    .totals-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: 280px;
+      margin-left: auto;
+    }
+
+    .total-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .total-line.grand-total {
+      border-top: 2px solid var(--fgr-navy);
+      padding-top: 6px;
+      margin-top: 2px;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--fgr-navy);
+    }
+
+    /* Lista de Documentos Recientes (Inicio) */
+    .ot-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 14px;
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .ot-item:hover {
+      border-color: var(--fgr-blue);
+      transform: translateY(-1px);
+    }
+
+    .ot-item-info h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--fgr-navy);
+    }
+
+    .ot-item-info p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-signed {
+      background-color: var(--badge-signed-bg);
+      color: var(--badge-signed-text);
+    }
+
+    .badge-pending {
+      background-color: var(--badge-pending-bg);
+      color: var(--badge-pending-text);
+    }
+
+    /* Evidencia Fotográfica */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .photo-box {
+      border: 1.5px dashed #CBD5E1;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      background-color: #F8FAFC;
+      cursor: pointer;
+      min-height: 105px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-box img {
+      width: 100%;
+      height: 95px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-top: 6px;
+    }
+
+    .photo-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--fgr-blue);
+    }
+
+    /* Lienzo de Firma Táctil (Canvas) */
+    .canvas-wrapper {
+      border: 2px dashed #94A3B8;
+      border-radius: 12px;
+      background-color: #FFFFFF;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    canvas#signature-pad {
+      width: 100%;
+      height: 185px;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      bottom: 8px;
+      left: 12px;
+      font-size: 11.5px;
+      color: #94A3B8;
+      pointer-events: none;
+    }
+
+    .canvas-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      gap: 8px;
+    }
+
+    .checkbox-conformidad {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      background-color: #F8FAFC;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .checkbox-conformidad input {
+      margin-top: 3px;
+      accent-color: var(--fgr-blue);
+      width: 16px;
+      height: 16px;
+    }
+
+    /* ==========================================================
+       VISTA DOCUMENTO PDF / IMPRIMIBLE (FORMATO OFICIAL FGR SPA)
+       ========================================================== */
+    .pdf-sheet {
+      background-color: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(10, 37, 64, 0.08);
+    }
+
+    /* Encabezado tipo planilla FGR SPA con datos de contacto y folio */
+    .doc-header-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1.2fr;
+      border: 1.5px solid var(--fgr-navy);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 560px) {
+      .doc-header-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .doc-header-title {
+      background-color: var(--fgr-navy);
+      color: #FFFFFF;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-bottom: 3px solid var(--fgr-amber);
+    }
+
+    .doc-header-title h2 {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--fgr-amber-light);
+    }
+
+    .doc-header-title span {
+      font-size: 12px;
+      color: #E2E8F0;
+      margin-top: 2px;
+    }
+
+    .doc-header-folio {
+      background-color: #F8FAFC;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border-left: 1px solid #CBD5E1;
+      border-right: 1px solid #CBD5E1;
+    }
+
+    .doc-header-folio small {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--fgr-blue);
+      text-transform: uppercase;
+    }
+
+    .doc-header-folio strong {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--fgr-navy);
+      margin-top: 2px;
+    }
+
+    .doc-header-company {
+      padding: 10px 12px;
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--fgr-slate);
+      background-color: #FFFFFF;
+    }
+
+    .doc-header-company strong {
+      display: block;
+      font-size: 12px;
+      color: var(--fgr-navy);
+      margin-bottom: 2px;
+    }
+
+    /* Bloque Datos del Cliente en PDF */
+    .pdf-section {
+      margin-bottom: 12px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .pdf-section-title {
+      background-color: var(--fgr-blue);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 6px 12px;
+    }
+
+    .pdf-section-body {
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+
+    .pdf-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .pdf-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .pdf-label {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .pdf-val {
+      color: var(--fgr-slate);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    /* Tabla de Valores en PDF (Ítem, Descripción, Unidad, Cantidad, Valor Unitario, Total) */
+    table.pdf-items-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    table.pdf-items-table th {
+      background-color: var(--fgr-navy);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 7px 6px;
+      border: 1px solid var(--fgr-navy);
+    }
+
+    table.pdf-items-table td {
+      padding: 6px 7px;
+      border: 1px solid #CBD5E1;
+      color: var(--fgr-slate);
+    }
+
+    table.pdf-items-table tr.summary-row td {
+      background-color: #F8FAFC;
+      font-weight: 700;
+    }
+
+    table.pdf-items-table tr.grand-total-row td {
+      background-color: #FEF3C7;
+      color: var(--fgr-navy);
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .son-cell {
+      background-color: #F8FAFC;
+      vertical-align: middle;
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+
+    /* Informe de Cambios / Trabajos Realizados */
+    .informe-list {
+      padding-left: 18px;
+      font-size: 12.5px;
+      color: var(--fgr-slate);
+      line-height: 1.5;
+    }
+
+    .informe-list li {
+      margin-bottom: 4px;
+    }
+
+    /* Bloque de Firmas + Espacio para Timbre Empresa / Banco */
+    .signatures-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .sig-box {
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      min-height: 105px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: #FFFFFF;
+    }
+
+    .sig-box img {
+      max-height: 58px;
+      max-width: 100%;
+      object-fit: contain;
+      margin: 0 auto;
+    }
+
+    .sig-caption {
+      border-top: 1px solid #94A3B8;
+      padding-top: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--fgr-navy);
+    }
+
+    .sig-subcaption {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .stamp-box {
+      grid-column: 1 / -1;
+      border: 1.5px dashed var(--fgr-blue);
+      border-radius: 8px;
+      padding: 11px;
+      min-height: 85px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background-color: #F8FAFC;
+    }
+
+    .stamp-box span {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--fgr-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .stamp-box small {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .pdf-meta-footer {
+      margin-top: 10px;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .action-bar-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .btn-whatsapp {
+      background-color: #16A34A;
+      color: #FFFFFF;
+    }
+
+    .btn-whatsapp:hover {
+      background-color: #15803D;
+    }
+
+    .nav-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    /* Estilos de Impresión / Guardar como PDF */
+    @media print {
+      body {
+        background-color: #FFFFFF !important;
+      }
+
+      .app-shell {
+        max-width: 100%;
+        box-shadow: none;
+      }
+
+      .app-header,
+      .stepper,
+      .no-print {
+        display: none !important;
+      }
+
+      .main-content {
+        padding: 0 !important;
+      }
+
+      .view-section {
+        display: none !important;
+      }
+
+      #view-step-3 {
+        display: block !important;
+      }
+
+      .pdf-sheet {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+
+      .doc-header-title,
+      .pdf-section-title,
+      table.pdf-items-table th,
+      table.pdf-items-table tr.grand-total-row td {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="app-shell">
+    <!-- HEADER CORPORATIVO FGR SPA -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand-box">
+          <img src="img/logotipo.jpeg" alt="Logo FGR SPA" class="brand-logo"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div class="brand-logo" style="display:none;">FGR</div>
+          <div class="brand-title">
+            <h1>FGR SPA · GESTIÓN EN TERRENO</h1>
+            <span>Presupuestos y Órdenes de Trabajo (OT)</span>
+          </div>
+        </div>
+        <div class="header-date" id="header-current-date"></div>
+      </div>
+    </header>
+
+    <!-- NAVEGACIÓN DE PASOS -->
+    <nav class="stepper" id="stepper-nav" style="display:none;">
+      <div class="step-item active" data-step="1" onclick="goToStep(1)">1. Datos e Ítems</div>
+      <div class="step-item" data-step="2" onclick="goToStep(2)">2. Firma Cliente</div>
+      <div class="step-item" data-step="3" onclick="goToStep(3)">3. PDF / Timbre</div>
+    </nav>
+
+    <main class="main-content">
+
+      <!-- VISTA 0: INICIO / HISTORIAL -->
+      <section id="view-home" class="view-section active">
+        <div class="card"
+          style="background: linear-gradient(135deg, #0A2540 0%, #004E7C 100%); color: #FFFFFF; border: none;">
+          <h2 style="font-size: 18px; font-weight: 800; margin-bottom: 4px;">Generador Automático de Documentos</h2>
+          <p style="font-size: 13px; color: #E2E8F0; margin-bottom: 14px;">Folio correlativo automático, tabla de
+            valores con cálculo de IVA 19% y monto en letras, informe de cambios por voz/texto y firma + timbre.</p>
+          <button class="btn btn-primary btn-block" onclick="startNewDocument()">+ Crear Nuevo Documento (OT /
+            Presupuesto)</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Documentos Recientes</span>
+            <span style="font-size: 12px; color: var(--text-muted);" id="ot-count-label">0 registros</span>
+          </div>
+
+          <div class="form-group">
+            <input type="text" id="search-ot" placeholder="Buscar por empresa, sucursal o N° de documento..."
+              oninput="renderHistory()">
+          </div>
+
+          <div id="ot-history-list"></div>
+        </div>
+      </section>
+
+      <!-- VISTA 1: DATOS, TABLA DE ÍTEMS, INFORME DE CAMBIOS Y FECHAS -->
+      <section id="view-step-1" class="view-section">
+
+        <!-- BLOQUE A: ENCABEZADO Y CLIENTE -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">1. Documento y Datos del Cliente</span>
+            <span class="folio-pill" id="display-folio">N° 1403</span>
+          </div>
+
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="doc-type">Tipo de Documento</label>
+              <select id="doc-type">
+                <option value="ORDEN DE TRABAJO / PRESUPUESTO">OT + Presupuesto</option>
+                <option value="PRESUPUESTO">Presupuesto</option>
+                <option value="ORDEN DE TRABAJO">Orden de Trabajo (OT)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="doc-folio-input">N° Folio (Automático)</label>
+              <input type="number" id="doc-folio-input" value="1403" readonly
+                style="background-color:#F1F5F9; font-weight:700; color:var(--fgr-navy);">
+            </div>
+            <div class="form-group">
+              <label for="doc-date">Fecha Emisión</label>
+              <input type="date" id="doc-date">
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:10px;">
+            <label for="ot-client">Cliente / Empresa / Banco *</label>
+            <input type="text" id="ot-client" placeholder="Ej.: SNA-IT · Farmacia 724">
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="ot-rut">RUT Cliente</label>
+              <input type="text" id="ot-rut" placeholder="77.017.585-2" maxlength="12">
+            </div>
+            <div class="form-group">
+              <label for="ot-city">Ciudad / Comuna</label>
+              <input type="text" id="ot-city" value="Arica" maxlength="50">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="ot-address">Dirección de Ejecución / Obra *</label>
+            <input type="text" id="ot-address" placeholder="Ej.: Farmacia 724, Arica" maxlength="100"
+              pattern="[a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,-]+" required>
+          </div>
+
+
+          <!-- BLOQUE B: TABLA DE ÍTEMS, UNIDAD, CANTIDAD, VALORES, IVA Y SON PESOS -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">2. Detalle de Ítems y Valores (Reemplaza planilla Excel)</span>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="addItemRow()">+ Agregar Ítem</button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="items-table">
+                <thead>
+                  <tr>
+                    <th class="col-item">Ítem</th>
+                    <th class="col-desc">Descripción</th>
+                    <th class="col-unit">Unidad</th>
+                    <th class="col-qty">Cant.</th>
+                    <th class="col-price">Valor Unit. ($)</th>
+                    <th class="col-total">Total ($)</th>
+                    <th class="col-del"></th>
+                  </tr>
+                </thead>
+                <tbody id="items-tbody">
+                  <!-- Filas dinámicas generadas por JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <div class="financial-summary">
+              <div class="amount-words-box">
+                <span>SON (Total en palabras):</span>
+                <strong id="amount-in-words">CERO PESOS</strong>
+              </div>
+
+              <div class="totals-rows">
+                <div class="total-line">
+                  <span style="color:var(--text-muted); font-weight:600;">NETO:</span>
+                  <strong id="calc-neto">$ 0</strong>
+                </div>
+                <div class="total-line">
+                  <span style="color:var(--text-muted); font-weight:600;">TASA IVA:</span>
+                  <strong>19%</strong>
+                </div>
+                <div class="total-line">
+                  <span style="color:var(--text-muted); font-weight:600;">IVA (19%):</span>
+                  <strong id="calc-iva">$ 0</strong>
+                </div>
+                <div class="total-line grand-total">
+                  <span>TOTAL:</span>
+                  <span id="calc-total">$ 0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BLOQUE C: INFORME DE CAMBIOS / DESCRIPCIÓN DE TRABAJOS REALIZADOS -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">3. Informe de Cambios / Trabajos Realizados</span>
+              <button type="button" class="btn btn-voice" id="btn-dictate" onclick="toggleVoiceDictation()">
+                <span id="mic-icon">🎙️</span>
+                <span id="mic-label">Dictar con voz</span>
+              </button>
+            </div>
+
+            <div class="form-group">
+              <label for="ot-description">Detalle técnico de los cambios realizados (cada línea saldrá como viñeta en el
+                informe) *</label>
+              <textarea id="ot-description"
+                placeholder="Ej.: Se hacen cambio de un total de 7 luminarias LED.&#10;Cuatro luminarias estaban a una altura de 4 metros por lo que se arrendó escalera tijera..."></textarea>
+              <div class="voice-status" id="voice-status">Puedes dictar con tu voz o escribir cada punto en una línea
+                nueva.</div>
+            </div>
+          </div>
+
+          <!-- BLOQUE D: FECHAS Y HORARIO DE EJECUCIÓN EN TERRENO -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">4. Fechas y Horario de Ejecución</span>
+            </div>
+
+            <div class="grid-3">
+              <div class="form-group">
+                <label for="work-exec-date">Fecha de Ejecución</label>
+                <input type="date" id="work-exec-date">
+              </div>
+              <div class="form-group">
+                <label for="ot-start">Hora Inicio</label>
+                <input type="time" id="ot-start" value="09:00" onchange="calculateDuration()">
+              </div>
+              <div class="form-group">
+                <label for="ot-end">Hora Término</label>
+                <input type="time" id="ot-end" value="11:30" onchange="calculateDuration()">
+              </div>
+            </div>
+
+            <div class="duration-badge" id="duration-display">Duración total en terreno: 2 h 30 min</div>
+          </div>
+
+          <!-- BLOQUE E: EVIDENCIA FOTOGRÁFICA -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">5. Respaldo Fotográfico (Opcional)</span>
+            </div>
+            <div class="photo-grid">
+              <label class="photo-box" for="photo-before">
+                <span class="photo-label">+ Foto Antes</span>
+                <span style="font-size:11px; color:var(--text-muted);">Tocar para adjuntar</span>
+                <img id="preview-before" style="display:none;" alt="Antes">
+                <input type="file" id="photo-before" accept="image/*" style="display:none;"
+                  onchange="previewImage(this, 'preview-before')">
+              </label>
+              <label class="photo-box" for="photo-after">
+                <span class="photo-label">+ Foto Después</span>
+                <span style="font-size:11px; color:var(--text-muted);">Tocar para adjuntar</span>
+                <img id="preview-after" style="display:none;" alt="Después">
+                <input type="file" id="photo-after" accept="image/*" style="display:none;"
+                  onchange="previewImage(this, 'preview-after')">
+              </label>
+            </div>
+          </div>
+
+          <div class="nav-footer">
+            <button type="button" class="btn btn-outline" onclick="showHome()">Cancelar</button>
+            <button type="button" class="btn btn-primary" onclick="validateStep1AndNext()">Continuar a Firma →</button>
+          </div>
+      </section>
+
+      <!-- VISTA 2: CAPTURA DE FIRMA DIGITAL -->
+      <section id="view-step-2" class="view-section">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Recepción Conforme del Cliente</span>
+            <span class="folio-pill" id="step2-folio">N° 1403</span>
+          </div>
+
+          <div class="form-group">
+            <label for="receiver-name">Nombre de quien recibe *</label>
+            <input type="text" id="receiver-name" placeholder="Nombre y Apellido del encargado">
+          </div>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="receiver-rut">RUT Receptor</label>
+              <input type="text" id="receiver-rut" placeholder="12.345.678-9">
+            </div>
+            <div class="form-group">
+              <label for="receiver-role">Cargo / Sucursal</label>
+              <input type="text" id="receiver-role" placeholder="Ej.: Jefe de Local">
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top: 12px;">
+            <label>Firma en pantalla (con el dedo o lápiz táctil)</label>
+            <div class="canvas-wrapper">
+              <canvas id="signature-pad"></canvas>
+              <span class="canvas-hint">Firme dentro del recuadro blanco</span>
+            </div>
+            <div class="canvas-actions">
+              <span style="font-size: 11.5px; color: var(--text-muted);">Si el cliente timbra en papel, puede dejar en
+                blanco o firmar igual.</span>
+              <button type="button" class="btn btn-outline btn-sm" onclick="clearSignature()">Limpiar firma</button>
+            </div>
+          </div>
+
+          <label class="checkbox-conformidad">
+            <input type="checkbox" id="conformidad-check" checked>
+            <span>Declaro conforme el trabajo y los valores detallados por <strong>FGR SPA - Soluciones
+                Integrales</strong>.</span>
+          </label>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Responsable FGR SPA</span>
+          </div>
+          <div class="form-group">
+            <label for="tech-name">Nombre del Responsable / Técnico</label>
+            <input type="text" id="tech-name" value="Sr. Fernando · FGR SPA">
+          </div>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" class="btn btn-outline" onclick="goToStep(1)">← Volver</button>
+          <button type="button" class="btn btn-primary" onclick="finalizeDocument()">Generar Documento Final</button>
+        </div>
+      </section>
+
+      <!-- VISTA 3: DOCUMENTO PDF IMPRIMIBLE (FORMATO FGR SPA + TABLA + INFORME + TIMBRE) -->
+      <section id="view-step-3" class="view-section">
+        <div class="pdf-sheet" id="printable-ot">
+
+          <!-- ENCABEZADO CORPORATIVO ESTILO PLANILLA FGR SPA -->
+          <div class="doc-header-grid">
+            <div class="doc-header-title">
+              <h2 id="pdf-doc-type">PRESUPUESTO / OT</h2>
+              <span id="pdf-emission-date">Fecha emisión: 23/11/2026</span>
+            </div>
+
+            <div class="doc-header-folio">
+              <small>N° DOCUMENTO</small>
+              <strong id="pdf-folio">1403</strong>
+            </div>
+
+            <div class="doc-header-company">
+              <strong>FGR SPA · SOLUCIONES INTEGRALES</strong>
+              Benjamín Zarate N°1606 B, Arica.<br>
+              Fono: +56 9 3902 7613 / +56 9 4253 7095<br>
+              contacto@fgrspa.cl
+            </div>
+          </div>
+
+          <!-- DATOS DEL CLIENTE Y FECHAS DE EJECUCIÓN -->
+          <div class="pdf-section">
+            <div class="pdf-section-title">Datos del Cliente y Ejecución</div>
+            <div class="pdf-section-body">
+              <div class="pdf-row">
+                <span class="pdf-label">Cliente:</span>
+                <span class="pdf-val" id="pdf-client">-</span>
+              </div>
+              <div class="pdf-row">
+                <span class="pdf-label">RUT:</span>
+                <span class="pdf-val" id="pdf-rut">-</span>
+              </div>
+              <div class="pdf-row">
+                <span class="pdf-label">Dirección:</span>
+                <span class="pdf-val" id="pdf-address">-</span>
+              </div>
+              <div class="pdf-row">
+                <span class="pdf-label">Fecha y Horario de Trabajo:</span>
+                <span class="pdf-val" id="pdf-schedule">-</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TABLA DE ÍTEMS, UNIDAD, CANTIDAD, VALORES, IVA Y SON PESOS -->
+          <table class="pdf-items-table">
+            <thead>
+              <tr>
+                <th style="width:40px; text-align:center;">ÍTEM</th>
+                <th>DESCRIPCIÓN</th>
+                <th style="width:55px; text-align:center;">UNIDAD</th>
+                <th style="width:55px; text-align:center;">CANT.</th>
+                <th style="width:92px; text-align:right;">VALOR UNIT.</th>
+                <th style="width:95px; text-align:right;">TOTAL</th>
+              </tr>
+            </thead>
+            <tbody id="pdf-items-tbody">
+              <!-- Se llena dinámicamente -->
+            </tbody>
+            <tfoot>
+              <tr class="summary-row">
+                <td colspan="4" rowspan="4" class="son-cell">
+                  <strong style="color:var(--fgr-navy); display:block; margin-bottom:3px;">SON:</strong>
+                  <span id="pdf-amount-words" style="font-weight:800; color:var(--fgr-slate);">CERO PESOS</span>
+                </td>
+                <td style="text-align:right; color:var(--fgr-navy);">NETO</td>
+                <td style="text-align:right;" id="pdf-neto">$ 0</td>
+              </tr>
+              <tr class="summary-row">
+                <td style="text-align:right; color:var(--fgr-navy);">TASA IVA</td>
+                <td style="text-align:right;">19%</td>
+              </tr>
+              <tr class="summary-row">
+                <td style="text-align:right; color:var(--fgr-navy);">IVA</td>
+                <td style="text-align:right;" id="pdf-iva">$ 0</td>
+              </tr>
+              <tr class="grand-total-row">
+                <td style="text-align:right;">TOTAL</td>
+                <td style="text-align:right;" id="pdf-total">$ 0</td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <!-- INFORME DE CAMBIOS / DESCRIPCIÓN DE TRABAJOS -->
+          <div class="pdf-section">
+            <div class="pdf-section-title">Informe de Cambios y Trabajos Realizados</div>
+            <div class="pdf-section-body">
+              <ul class="informe-list" id="pdf-informe-list"></ul>
+            </div>
+          </div>
+
+          <!-- EVIDENCIA FOTOGRÁFICA SI EXISTE -->
+          <div class="pdf-section" id="pdf-photos-section" style="display:none;">
+            <div class="pdf-section-title">Respaldo Fotográfico en Terreno</div>
+            <div class="pdf-section-body">
+              <div class="grid-2">
+                <div id="pdf-photo-before-wrap" style="display:none; text-align:center;">
+                  <img id="pdf-img-before" style="width:100%; max-height:110px; object-fit:cover; border-radius:6px;"
+                    alt="Antes">
+                  <small style="font-size:10px; color:var(--text-muted);">Antes</small>
+                </div>
+                <div id="pdf-photo-after-wrap" style="display:none; text-align:center;">
+                  <img id="pdf-img-after" style="width:100%; max-height:110px; object-fit:cover; border-radius:6px;"
+                    alt="Después">
+                  <small style="font-size:10px; color:var(--text-muted);">Después</small>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- FIRMAS + ESPACIO PARA TIMBRE DE EMPRESA / BANCO -->
+          <div class="signatures-grid">
+            <div class="sig-box">
+              <div style="flex:1; display:flex; align-items:center; justify-content:center;">
+                <img id="pdf-client-sig" alt="Firma Cliente" style="display:none;">
+                <span id="pdf-no-sig" style="font-size:11px; color:#94A3B8;">(Firma manuscrita al imprimir)</span>
+              </div>
+              <div>
+                <div class="sig-caption" id="pdf-receiver-name">Firma Receptor</div>
+                <div class="sig-subcaption" id="pdf-receiver-meta">RUT / Cargo</div>
+              </div>
+            </div>
+
+            <div class="sig-box">
+              <div
+                style="flex:1; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px; color:var(--fgr-navy);">
+                FGR SPA
+              </div>
+              <div>
+                <div class="sig-caption" id="pdf-tech-name">Sr. Fernando · FGR SPA</div>
+                <div class="sig-subcaption">Responsable Técnico · FGR SPA</div>
+              </div>
+            </div>
+
+            <div class="stamp-box">
+              <span>Espacio Reservado para Timbre Empresa / Banco</span>
+              <small>Recepción conforme de servicios y trabajos ejecutados · FGR SPA</small>
+            </div>
+          </div>
+
+          <div class="pdf-meta-footer" id="pdf-verification-footer">
+            Documento generado automáticamente por Sistema FGR SPA
+          </div>
+        </div>
+
+        <!-- ACCIONES DE SALIDA -->
+        <div class="no-print">
+          <div class="action-bar-grid">
+            <button type="button" class="btn btn-primary" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+            <button type="button" class="btn btn-whatsapp" onclick="sendViaWhatsApp()">📲 Enviar por WhatsApp</button>
+          </div>
+          <div style="margin-top: 10px;">
+            <button type="button" class="btn btn-outline btn-block" onclick="showHome()">← Volver al Inicio /
+              Historial</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. PERSISTENCIA CON BACKEND PYTHON (MYSQL) + RESPALDO LOCAL
+    // =========================================================
+    const API_ENDPOINT = '/api/documentos';
+    const STORAGE_KEY = 'fgr_docs_records_v3';
+    const FOLIO_KEY = 'fgr_docs_last_folio_v3';
+
+    let currentFolio = parseInt(localStorage.getItem(FOLIO_KEY) || '1403', 10);
+    let cachedRecords = [];
+    let isUsingBackend = false;
+    let currentPhotos = {before: '', after: ''};
+    let isDrawing = false;
+    let hasSignature = false;
+
+    const sampleRecords = [
+      {
+        folio: '1402',
+        docType: 'PRESUPUESTO',
+        emissionDate: '28/10/2026',
+        execDate: '28/10/2026',
+        client: 'SNA-IT',
+        rut: '77.017.585-2',
+        address: 'Farmacia 724, Arica',
+        schedule: '28/10/2026 · 09:00 a 12:00 (3 h 0 min)',
+        items: [
+          {desc: 'CAMBIO LED 18W', unit: 'UNI', qty: 7, price: 18000},
+          {desc: 'ESCALERA', unit: 'GL', qty: 1, price: 40000}
+        ],
+        neto: 166000,
+        iva: 31540,
+        total: 197540,
+        amountWords: 'CIENTO NOVENTA Y SIETE MIL QUINIENTOS CUARENTA PESOS',
+        description: 'Se hacen cambio de un total de 7 luminarias led\nCuatro luminarias estaban a una altura de 4 metros por lo que se arrendó escalera tijera para llegar a esa altura. Las otras 3 estaban a una altura normal de 2.40 mts.',
+        receiverName: 'Encargado Local SNA-IT',
+        receiverMeta: 'Farmacia 724 · Arica',
+        techName: 'Sr. Fernando · FGR SPA',
+        signed: true,
+        sigData: ''
+      }
+    ];
+
+    function getLocalRecords() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sampleRecords));
+        return sampleRecords;
+      }
+      return JSON.parse(saved);
+    }
+
+    function saveLocalRecord(record) {
+      const list = getLocalRecords();
+      const idx = list.findIndex(item => item.folio === record.folio);
+      if (idx >= 0) {
+        list[idx] = record;
+      } else {
+        list.unshift(record);
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    async function syncFromBackend() {
+      try {
+        const res = await fetch(API_ENDPOINT, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+
+        if (data && data.ok && Array.isArray(data.records)) {
+          isUsingBackend = true;
+          cachedRecords = data.records;
+
+          if (data.nextFolio) {
+            currentFolio = parseInt(data.nextFolio, 10) || 1403;
+            localStorage.setItem(FOLIO_KEY, String(currentFolio));
+          }
+
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cachedRecords));
+          document.getElementById('display-folio').textContent = `N° ${currentFolio}`;
+          document.getElementById('step2-folio').textContent = `N° ${currentFolio}`;
+          document.getElementById('doc-folio-input').value = currentFolio;
+          renderHistory();
+          return;
+        }
+
+        throw new Error(data.error || 'Respuesta inválida del servidor Python');
+      } catch (err) {
+        isUsingBackend = false;
+        cachedRecords = getLocalRecords();
+        renderHistory();
+      }
+    }
+
+    function getRecords() {
+      return cachedRecords.length > 0 || isUsingBackend ? cachedRecords : getLocalRecords();
+    }
+
+    // =========================================================
+    // 2. CONVERSOR DE NÚMEROS A PALABRAS EN ESPAÑOL (PESOS CHILENOS)
+    // =========================================================
+    function numberToSpanishWords(num) {
+      num = Math.round(Number(num) || 0);
+      if (num === 0) return 'CERO PESOS';
+
+      const unidades = ['', 'UN', 'DOS', 'TRES', 'CUATRO', 'CINCO', 'SEIS', 'SIETE', 'OCHO', 'NUEVE'];
+      const especiales = ['DIEZ', 'ONCE', 'DOCE', 'TRECE', 'CATORCE', 'QUINCE', 'DIECISÉIS', 'DIECISIETE', 'DIECIOCHO', 'DIECINUEVE'];
+      const decenas = ['', '', 'VEINTE', 'TREINTA', 'CUARENTA', 'CINCUENTA', 'SESENTA', 'SETENTA', 'OCHENTA', 'NOVENTA'];
+      const centenas = ['', 'CIENTO', 'DOSCIENTOS', 'TRESCIENTOS', 'CUATROCIENTOS', 'QUINIENTOS', 'SEISCIENTOS', 'SETECIENTOS', 'OCHOCIENTOS', 'NOVECIENTOS'];
+
+      function convertirGrupo(n) {
+        let output = '';
+        if (n === 100) return 'CIEN';
+        if (n > 100) {
+          output += centenas[Math.floor(n / 100)] + ' ';
+          n %= 100;
+        }
+        if (n >= 10 && n <= 19) {
+          output += especiales[n - 10];
+          return output.trim();
+        }
+        if (n >= 20) {
+          const d = Math.floor(n / 10);
+          const u = n % 10;
+          if (d === 2 && u > 0) {
+            output += 'VEINTI' + unidades[u];
+          } else {
+            output += decenas[d] + (u > 0 ? ' Y ' + unidades[u] : '');
+          }
+          return output.trim();
+        }
+        if (n > 0) {
+          output += unidades[n];
+        }
+        return output.trim();
+      }
+
+      let millones = Math.floor(num / 1000000);
+      let miles = Math.floor((num % 1000000) / 1000);
+      let resto = num % 1000;
+      let resultado = '';
+
+      if (millones > 0) {
+        resultado += (millones === 1 ? 'UN MILLÓN ' : convertirGrupo(millones) + ' MILLONES ');
+      }
+      if (miles > 0) {
+        resultado += (miles === 1 ? 'MIL ' : convertirGrupo(miles) + ' MIL ');
+      }
+      if (resto > 0) {
+        resultado += convertirGrupo(resto);
+      }
+
+      return (resultado.trim() + ' PESOS').replace(/\s+/g, ' ');
+    }
+
+    function formatCLP(value) {
+      return '$ ' + Math.round(value || 0).toLocaleString('es-CL');
+    }
+
+    // =========================================================
+    // 3. TABLA DINÁMICA DE ÍTEMS Y CÁLCULO DE NETO / IVA / TOTAL
+    // =========================================================
+    function sanitizePositiveNumberInput(input, allowDecimals = true) {
+      let raw = input.value;
+      if (!raw) return 0;
+
+      raw = raw.replace(/[+-]/g, '');
+      let num = allowDecimals ? parseFloat(raw) : parseInt(raw, 10);
+
+      if (isNaN(num) || num < 0) {
+        num = 0;
+      }
+
+      input.value = num;
+      return num;
+    }
+
+    function addItemRow(desc = '', unit = 'UNI', qty = 1, price = 0) {
+      const tbody = document.getElementById('items-tbody');
+      const tr = document.createElement('tr');
+      const safeQty = Math.max(0, parseFloat(qty) || 0);
+      const safePrice = Math.max(0, parseInt(price, 10) || 0);
+
+      tr.innerHTML = `
+        <td class="col-item">1</td>
+        <td class="col-desc"><input type="text" class="item-desc" placeholder="Ej.: Cambio LED 18W" value="${desc}"></td>
+        <td class="col-unit">
+          <select class="item-unit">
+            <option value="UNI" ${unit === 'UNI' ? 'selected' : ''}>UNI</option>
+            <option value="GL" ${unit === 'GL' ? 'selected' : ''}>GL</option>
+            <option value="M2" ${unit === 'M2' ? 'selected' : ''}>M2</option>
+            <option value="ML" ${unit === 'ML' ? 'selected' : ''}>ML</option>
+            <option value="HR" ${unit === 'HR' ? 'selected' : ''}>HR</option>
+            <option value="KG" ${unit === 'KG' ? 'selected' : ''}>KG</option>
+          </select>
+        </td>
+        <td class="col-qty">
+          <input
+            type="number"
+            class="item-qty"
+            min="0"
+            step="0.5"
+            value="${safeQty}"
+            onkeydown="if(event.key === '-' || event.key === '+') event.preventDefault();"
+            oninput="sanitizePositiveNumberInput(this, true); recalculateTable();"
+          >
+        </td>
+        <td class="col-price">
+          <input
+            type="number"
+            class="item-price"
+            min="0"
+            step="100"
+            value="${safePrice}"
+            onkeydown="if(event.key === '-' || event.key === '+') event.preventDefault();"
+            oninput="sanitizePositiveNumberInput(this, false); recalculateTable();"
+          >
+        </td>
+        <td class="col-total">$ 0</td>
+        <td class="col-del"><button type="button" class="btn-danger-outline" onclick="removeItemRow(this)" title="Eliminar ítem">✕</button></td>
+      `;
+      tbody.appendChild(tr);
+      recalculateTable();
+    }
+
+    function removeItemRow(btn) {
+      const tbody = document.getElementById('items-tbody');
+      if (tbody.children.length <= 1) {
+        alert('Debe existir al menos un ítem en la tabla.');
+        return;
+      }
+      btn.closest('tr').remove();
+      recalculateTable();
+    }
+
+    function recalculateTable() {
+      const rows = document.querySelectorAll('#items-tbody tr');
+      let neto = 0;
+
+      rows.forEach((row, index) => {
+        row.querySelector('.col-item').textContent = index + 1;
+        const qtyInput = row.querySelector('.item-qty');
+        const priceInput = row.querySelector('.item-price');
+
+        const qty = Math.max(0, parseFloat(qtyInput.value) || 0);
+        const price = Math.max(0, parseInt(priceInput.value, 10) || 0);
+
+        const subtotal = Math.round(qty * price);
+        neto += subtotal;
+        row.querySelector('.col-total').textContent = formatCLP(subtotal);
+      });
+
+      const iva = Math.round(neto * 0.19);
+      const total = neto + iva;
+
+      document.getElementById('calc-neto').textContent = formatCLP(neto);
+      document.getElementById('calc-iva').textContent = formatCLP(iva);
+      document.getElementById('calc-total').textContent = formatCLP(total);
+      document.getElementById('amount-in-words').textContent = numberToSpanishWords(total);
+    }
+
+    function collectTableItems() {
+      const rows = document.querySelectorAll('#items-tbody tr');
+      const items = [];
+      rows.forEach(row => {
+        const desc = row.querySelector('.item-desc').value.trim();
+        const unit = row.querySelector('.item-unit').value;
+        const qty = Math.max(0, parseFloat(row.querySelector('.item-qty').value) || 0);
+        const price = Math.max(0, parseInt(row.querySelector('.item-price').value, 10) || 0);
+        if (desc || price > 0) {
+          items.push({desc: desc || 'Servicio técnico', unit, qty, price});
+        }
+      });
+      return items;
+    }
+
+    // =========================================================
+    // 4. FECHAS, DURACIÓN Y NAVEGACIÓN
+    // =========================================================
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now - offset).toISOString().split('T')[0];
+    }
+
+    function formatDateCL(isoStr) {
+      if (!isoStr) return new Date().toLocaleDateString('es-CL');
+      const [y, m, d] = isoStr.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    document.getElementById('header-current-date').textContent = new Date().toLocaleDateString('es-CL', {
+      weekday: 'short', day: '2-digit', month: 'short', year: 'numeric'
+    });
+
+    function showHome() {
+      document.getElementById('stepper-nav').style.display = 'none';
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-home').classList.add('active');
+      renderHistory();
+    }
+
+    function goToStep(step) {
+      document.getElementById('stepper-nav').style.display = 'grid';
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.getElementById(`view-step-${step}`).classList.add('active');
+
+      document.querySelectorAll('.step-item').forEach(item => {
+        const itemStep = parseInt(item.getAttribute('data-step'), 10);
+        item.classList.remove('active', 'completed');
+        if (itemStep === step) item.classList.add('active');
+        if (itemStep < step) item.classList.add('completed');
+      });
+
+      if (step === 2) {
+        setTimeout(resizeCanvas, 50);
+      }
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    function startNewDocument() {
+      document.getElementById('display-folio').textContent = `N° ${currentFolio}`;
+      document.getElementById('step2-folio').textContent = `N° ${currentFolio}`;
+      document.getElementById('doc-folio-input').value = currentFolio;
+
+      const today = getTodayISO();
+      document.getElementById('doc-date').value = today;
+      document.getElementById('work-exec-date').value = today;
+
+      document.getElementById('ot-client').value = '';
+      document.getElementById('ot-rut').value = '';
+      document.getElementById('ot-city').value = 'Arica';
+      document.getElementById('ot-address').value = '';
+      document.getElementById('ot-description').value = '';
+      document.getElementById('receiver-name').value = '';
+      document.getElementById('receiver-rut').value = '';
+      document.getElementById('receiver-role').value = '';
+
+      document.getElementById('items-tbody').innerHTML = '';
+      addItemRow('', 'UNI', 1, 0);
+
+      currentPhotos = {before: '', after: ''};
+      document.getElementById('preview-before').style.display = 'none';
+      document.getElementById('preview-after').style.display = 'none';
+      clearSignature();
+      calculateDuration();
+      goToStep(1);
+    }
+
+    function calculateDuration() {
+      const start = document.getElementById('ot-start').value;
+      const end = document.getElementById('ot-end').value;
+      const display = document.getElementById('duration-display');
+
+      if (!start || !end) {
+        display.textContent = 'Duración total en terreno: --';
+        return '--';
+      }
+
+      const [sh, sm] = start.split(':').map(Number);
+      const [eh, em] = end.split(':').map(Number);
+      let diffMin = (eh * 60 + em) - (sh * 60 + sm);
+      if (diffMin < 0) diffMin += 24 * 60;
+
+      const hours = Math.floor(diffMin / 60);
+      const mins = diffMin % 60;
+      const text = `${hours} h ${mins} min`;
+      display.textContent = `Duración total en terreno: ${text}`;
+      return text;
+    }
+
+    // =========================================================
+    // 5. DICTADO POR VOZ (WEB SPEECH API)
+    // =========================================================
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isRecording = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'es-CL';
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      let finalTranscript = '';
+
+      recognition.onstart = () => {
+        isRecording = true;
+        const btn = document.getElementById('btn-dictate');
+        const status = document.getElementById('voice-status');
+        btn.classList.add('recording');
+        document.getElementById('mic-icon').textContent = '⏹️';
+        document.getElementById('mic-label').textContent = 'Detener dictado';
+        status.textContent = 'Escuchando... dicta el informe de cambios realizados.';
+        status.classList.add('active');
+
+        const existing = document.getElementById('ot-description').value.trim();
+        finalTranscript = existing ? existing + '\n' : '';
+      };
+
+      recognition.onresult = (event) => {
+        let interimTranscript = '';
+        for (let i = event.resultIndex; i < event.results.length; ++i) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalTranscript += transcript + ' ';
+          } else {
+            interimTranscript += transcript;
+          }
+        }
+        document.getElementById('ot-description').value = finalTranscript + interimTranscript;
+      };
+
+      recognition.onerror = (event) => {
+        const status = document.getElementById('voice-status');
+        status.textContent = `Aviso de micrófono: ${event.error}. Puedes seguir escribiendo manualmente.`;
+        status.classList.remove('active');
+        stopVoiceUI();
+      };
+
+      recognition.onend = () => stopVoiceUI();
+    }
+
+    function stopVoiceUI() {
+      isRecording = false;
+      const btn = document.getElementById('btn-dictate');
+      const status = document.getElementById('voice-status');
+      btn.classList.remove('recording');
+      document.getElementById('mic-icon').textContent = '🎙️';
+      document.getElementById('mic-label').textContent = 'Dictar con voz';
+      status.textContent = 'Transcripción lista. Cada salto de línea aparecerá como viñeta en el informe.';
+      status.classList.remove('active');
+    }
+
+    function toggleVoiceDictation() {
+      if (!recognition) {
+        alert('Este navegador no soporta dictado directo; usa el micrófono de tu teclado móvil.');
+        return;
+      }
+      if (isRecording) recognition.stop();
+      else recognition.start();
+    }
+
+    // =========================================================
+    // 6. EVIDENCIA FOTOGRÁFICA Y FIRMA TÁCTIL
+    // =========================================================
+    function previewImage(input, imgId) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = document.getElementById(imgId);
+        img.src = e.target.result;
+        img.style.display = 'block';
+        if (imgId === 'preview-before') currentPhotos.before = e.target.result;
+        if (imgId === 'preview-after') currentPhotos.after = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    const canvas = document.getElementById('signature-pad');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = rect.width * ratio;
+      canvas.height = rect.height * ratio;
+      ctx.scale(ratio, ratio);
+      ctx.lineWidth = 2.6;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#0A2540';
+    }
+
+    function getPointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {x: clientX - rect.left, y: clientY - rect.top};
+    }
+
+    function startDraw(e) {
+      e.preventDefault();
+      isDrawing = true;
+      hasSignature = true;
+      const pos = getPointerPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    }
+
+    function draw(e) {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const pos = getPointerPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+
+    function endDraw() {isDrawing = false;}
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', endDraw);
+    canvas.addEventListener('mouseleave', endDraw);
+    canvas.addEventListener('touchstart', startDraw, {passive: false});
+    canvas.addEventListener('touchmove', draw, {passive: false});
+    canvas.addEventListener('touchend', endDraw);
+
+    function clearSignature() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      hasSignature = false;
+    }
+
+    // =========================================================
+    // 7. VALIDACIÓN, GENERACIÓN PDF Y ENVÍO POR WHATSAPP
+    // =========================================================
+    function validateStep1AndNext() {
+      if (isRecording && recognition) recognition.stop();
+
+      const client = document.getElementById('ot-client').value.trim();
+      const desc = document.getElementById('ot-description').value.trim();
+
+      if (!client) {
+        alert('Por favor ingresa el nombre del Cliente / Empresa.');
+        document.getElementById('ot-client').focus();
+        return;
+      }
+      if (!desc) {
+        alert('Por favor ingresa o dicta el Informe de Cambios / Trabajos Realizados.');
+        document.getElementById('ot-description').focus();
+        return;
+      }
+      goToStep(2);
+    }
+
+    async function finalizeDocument() {
+      const folioStr = String(currentFolio);
+      const docType = document.getElementById('doc-type').value;
+      const emissionDateISO = document.getElementById('doc-date').value || getTodayISO();
+      const execDateISO = document.getElementById('work-exec-date').value || getTodayISO();
+      const emissionDate = formatDateCL(emissionDateISO);
+      const execDate = formatDateCL(execDateISO);
+
+      const client = document.getElementById('ot-client').value.trim();
+      const rut = document.getElementById('ot-rut').value.trim() || 'No informado';
+      const city = document.getElementById('ot-city').value.trim();
+      const address = document.getElementById('ot-address').value.trim();
+      const fullAddress = [address, city].filter(Boolean).join(', ') || 'En terreno';
+
+      const start = document.getElementById('ot-start').value;
+      const end = document.getElementById('ot-end').value;
+      const duration = calculateDuration();
+      const schedule = `${execDate} · ${start} a ${end} (${duration})`;
+
+      const items = collectTableItems();
+      const neto = items.reduce((acc, it) => acc + Math.round(it.qty * it.price), 0);
+      const iva = Math.round(neto * 0.19);
+      const total = neto + iva;
+      const amountWords = numberToSpanishWords(total);
+
+      const description = document.getElementById('ot-description').value.trim();
+      const receiverName = document.getElementById('receiver-name').value.trim() || 'Receptor en terreno';
+      const receiverRut = document.getElementById('receiver-rut').value.trim();
+      const receiverRole = document.getElementById('receiver-role').value.trim();
+      const receiverMeta = [receiverRut ? `RUT ${receiverRut}` : '', receiverRole].filter(Boolean).join(' · ') || 'Recepción Conforme';
+      const techName = document.getElementById('tech-name').value.trim() || 'Sr. Fernando · FGR SPA';
+      const sigData = hasSignature ? canvas.toDataURL('image/png') : '';
+
+      const payload = {
+        folio: currentFolio,
+        docType,
+        emissionDateISO,
+        execDateISO,
+        startTime: start,
+        endTime: end,
+        duration,
+        client,
+        rut,
+        city,
+        rawAddress: address,
+        address: fullAddress,
+        schedule,
+        items,
+        neto,
+        iva,
+        total,
+        amountWords,
+        description,
+        receiverName,
+        receiverRut,
+        receiverRole,
+        receiverMeta,
+        techName,
+        signed: hasSignature,
+        sigData,
+        photos: currentPhotos
+      };
+
+      const savedRecord = { ...payload, folio: folioStr, emissionDate, execDate };
+
+      try {
+        const res = await fetch(API_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (res.ok && data && data.ok) {
+          savedRecord.folio = String(data.folio || folioStr);
+          currentFolio = parseInt(data.nextFolio || (parseInt(savedRecord.folio, 10) + 1), 10);
+          localStorage.setItem(FOLIO_KEY, String(currentFolio));
+          await syncFromBackend();
+          populatePDFView(savedRecord);
+          goToStep(3);
+          return;
+        }
+
+        throw new Error(data.error || 'No se pudo guardar en MySQL');
+      } catch (err) {
+        saveLocalRecord(savedRecord);
+        cachedRecords = getLocalRecords();
+        currentFolio += 1;
+        localStorage.setItem(FOLIO_KEY, String(currentFolio));
+        alert('Aviso: no se pudo guardar en MySQL (' + err.message + '). Se guardó localmente en este navegador.');
+      }
+
+      populatePDFView(savedRecord);
+      goToStep(3);
+    }
+
+    function populatePDFView(record) {
+      document.getElementById('pdf-doc-type').textContent = record.docType || 'PRESUPUESTO / OT';
+      document.getElementById('pdf-emission-date').textContent = `Fecha emisión: ${record.emissionDate}`;
+      document.getElementById('pdf-folio').textContent = record.folio;
+
+      document.getElementById('pdf-client').textContent = record.client;
+      document.getElementById('pdf-rut').textContent = record.rut;
+      document.getElementById('pdf-address').textContent = record.address;
+      document.getElementById('pdf-schedule').textContent = record.schedule;
+
+      const tbody = document.getElementById('pdf-items-tbody');
+      tbody.innerHTML = '';
+      (record.items || []).forEach((it, idx) => {
+        const sub = Math.round(it.qty * it.price);
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="text-align:center; font-weight:700;">${idx + 1}</td>
+          <td>${it.desc}</td>
+          <td style="text-align:center;">${it.unit}</td>
+          <td style="text-align:center;">${it.qty}</td>
+          <td style="text-align:right;">${formatCLP(it.price)}</td>
+          <td style="text-align:right; font-weight:700;">${formatCLP(sub)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('pdf-amount-words').textContent = record.amountWords;
+      document.getElementById('pdf-neto').textContent = formatCLP(record.neto);
+      document.getElementById('pdf-iva').textContent = formatCLP(record.iva);
+      document.getElementById('pdf-total').textContent = formatCLP(record.total);
+
+      const listEl = document.getElementById('pdf-informe-list');
+      listEl.innerHTML = '';
+      const lines = record.description.split(/\n+/).map(l => l.trim()).filter(Boolean);
+      lines.forEach(line => {
+        const li = document.createElement('li');
+        li.textContent = line.replace(/^[-•*]\s*/, '');
+        listEl.appendChild(li);
+      });
+
+      document.getElementById('pdf-receiver-name').textContent = record.receiverName;
+      document.getElementById('pdf-receiver-meta').textContent = record.receiverMeta;
+      document.getElementById('pdf-tech-name').textContent = record.techName;
+
+      const sigImg = document.getElementById('pdf-client-sig');
+      const noSig = document.getElementById('pdf-no-sig');
+      if (record.sigData) {
+        sigImg.src = record.sigData;
+        sigImg.style.display = 'block';
+        noSig.style.display = 'none';
+      } else {
+        sigImg.style.display = 'none';
+        noSig.style.display = 'block';
+      }
+
+      const photosSec = document.getElementById('pdf-photos-section');
+      const bWrap = document.getElementById('pdf-photo-before-wrap');
+      const aWrap = document.getElementById('pdf-photo-after-wrap');
+      if (record.photos && (record.photos.before || record.photos.after)) {
+        photosSec.style.display = 'block';
+        bWrap.style.display = record.photos.before ? 'block' : 'none';
+        if (record.photos.before) document.getElementById('pdf-img-before').src = record.photos.before;
+        aWrap.style.display = record.photos.after ? 'block' : 'none';
+        if (record.photos.after) document.getElementById('pdf-img-after').src = record.photos.after;
+      } else {
+        photosSec.style.display = 'none';
+      }
+
+      document.getElementById('pdf-verification-footer').textContent =
+        `Respaldo FGR SPA · Documento N° ${record.folio} · Emitido el ${record.emissionDate}`;
+    }
+
+    function sendViaWhatsApp() {
+      const docType = document.getElementById('pdf-doc-type').textContent;
+      const folio = document.getElementById('pdf-folio').textContent;
+      const client = document.getElementById('pdf-client').textContent;
+      const address = document.getElementById('pdf-address').textContent;
+      const total = document.getElementById('pdf-total').textContent;
+      const words = document.getElementById('pdf-amount-words').textContent;
+
+      const msg = `*FGR SPA - SOLUCIONES INTEGRALES*%0A` +
+        `*${docType} N° ${folio}*%0A` +
+        `• *Cliente:* ${client}%0A` +
+        `• *Dirección:* ${address}%0A` +
+        `• *Total (IVA incl.):* ${total}%0A` +
+        `• *Son:* ${words}`;
+
+      window.open(`https://wa.me/56942537095?text=${msg}`, '_blank');
+    }
+
+    // =========================================================
+    // 8. HISTORIAL EN PANTALLA DE INICIO
+    // =========================================================
+    function renderHistory() {
+      const query = document.getElementById('search-ot').value.toLowerCase().trim();
+      const records = getRecords();
+      const filtered = records.filter(r =>
+        r.client.toLowerCase().includes(query) ||
+        String(r.folio).toLowerCase().includes(query) ||
+        r.address.toLowerCase().includes(query)
+      );
+
+      document.getElementById('ot-count-label').textContent = `${filtered.length} registro(s)`;
+      const container = document.getElementById('ot-history-list');
+      container.innerHTML = '';
+
+      filtered.forEach(record => {
+        const div = document.createElement('div');
+        div.className = 'ot-item';
+        div.onclick = () => {
+          populatePDFView(record);
+          goToStep(3);
+        };
+
+        const badgeClass = record.signed ? 'badge-signed' : 'badge-pending';
+        const badgeText = record.signed ? 'Firmada' : 'Para Timbre';
+
+        div.innerHTML = `
+          <div class="ot-item-info">
+            <h4>N° ${record.folio} · ${record.client}</h4>
+            <p>${record.emissionDate} · Total: ${formatCLP(record.total)}</p>
+          </div>
+          <span class="badge ${badgeClass}">${badgeText}</span>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    cachedRecords = getLocalRecords();
+    renderHistory();
+    syncFromBackend();
+  </script>
+  <script>
+    const inputFecha = document.getElementById('doc-date');
+    const hoy = new Date();
+
+    const anio = hoy.getFullYear();
+    const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+    const dia = String(hoy.getDate()).padStart(2, '0');
+
+    inputFecha.min = `${anio}-${mes}-${dia}`;
+  </script>
+  <script>
+    document.getElementById('ot-rut').addEventListener('input', function (e) {
+      this.value = this.value.replace(/[^0-9kK.-]/g, '');
+    });
+
+    document.getElementById('ot-city').addEventListener('input', function (e) {
+      this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s-]/g, '');
+    });
+  </script>
+  <script>
+    document.getElementById('ot-address').addEventListener('input', function () {
+      this.value = this.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,-]/g, '');
+    });
+
+    document.getElementById('receiver-rut').addEventListener('input', function () {
+      let clean = this.value.replace(/[^0-9.kK-]/g, '').toUpperCase();
+
+      const firstDash = clean.indexOf('-');
+      if (firstDash !== -1) {
+        clean =
+          clean.slice(0, firstDash + 1) +
+          clean.slice(firstDash + 1).replace(/-/g, '');
+      }
+
+      const dashIndex = clean.indexOf('-');
+      if (dashIndex === -1) {
+        clean = clean.replace(/K/g, '');
+      } else {
+        const beforeDash = clean.slice(0, dashIndex).replace(/K/g, '');
+        const afterDash = clean.slice(dashIndex + 1).replace(/-/g, '');
+        clean = `${beforeDash}-${afterDash}`;
+      }
+
+      this.value = clean;
+    });
+
+    document.getElementById('receiver-name').addEventListener('input', function () {
+      this.value = this.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s'-]/g, '');
+    });
+
+    document.getElementById('receiver-role').addEventListener('input', function () {
+      this.value = this.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ\s.,/-]/g, '');
+    });
+  </script>
+
+
+
+</body>
+
+</html>
